@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Firebase user mapping and non-privileged role record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastSeenAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "role"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative database marker granting administrator role to a verified Firebase UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Collaborative study group member public profile and leaderboard points (no passwords or PII)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 64 },
+        "username": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "avatarColor": { "type": "string", "maxLength": 100 },
+        "avatarInitials": { "type": "string", "maxLength": 8 },
+        "avatarUrl": { "type": "string", "maxLength": 950000 },
+        "favoriteTeam": {
+          "type": "string",
+          "enum": ["green", "mercedes", "ferrari", "redbull", "mclaren", "racingbulls", "alpine"],
+          "maxLength": 24
+        },
+        "uiTheme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "maxLength": 16
+        },
+        "showDriveHud": {
+          "type": "boolean"
+        },
+        "streak": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "tasksCompleted": { "type": "number" },
+        "reviewsGiven": { "type": "number" },
+        "focusMinutes": { "type": "number" },
+        "specialty": { "type": "string", "maxLength": 200 },
+        "roleTitle": { "type": "string", "maxLength": 100 },
+        "isOnline": { "type": "boolean" },
+        "lastActive": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "username", "totalPoints"]
+    },
+    "AdminCredential": {
+      "title": "AdminCredential",
+      "description": "Admin-only portal configuration, hashed credential metadata, and UARC hardware authorization IP",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "name": { "type": "string", "maxLength": 64 },
+        "UARC": { "type": "string", "maxLength": 64, "description": "Admin public IPv4 address for authorized hardware verification" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "username", "UARC"]
+    },
+    "MemberCredential": {
+      "title": "MemberCredential",
+      "description": "Per-member salted scrypt passcode hashes persisted across sessions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["id", "passwordHash"]
+    },
+    "AdminDevice": {
+      "title": "AdminDevice",
+      "description": "Cryptographically enrolled Administrator hardware device public key record (immune to dynamic IP changes)",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publicKeySpki": { "type": "string", "maxLength": 512 },
+        "fingerprint": { "type": "string", "maxLength": 64 },
+        "deviceName": { "type": "string", "maxLength": 120 },
+        "enrolledByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "enrolledAt": { "type": "string", "maxLength": 64 },
+        "lastVerifiedAt": { "type": "string", "maxLength": 64 },
+        "lastSeenIp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["deviceId", "publicKeySpki", "fingerprint", "deviceName", "enrolledByUid", "enrolledAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Shared examination task or discussion question",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 300 },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHS"] },
+        "questionType": { "type": "string", "enum": ["MCQ", "Essay"] },
+        "category": { "type": "string", "maxLength": 64 },
+        "sourceExam": { "type": "string", "maxLength": 300 },
+        "timeLimitMinutes": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["Moderate", "Challenging", "Advanced"] },
+        "authorId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "totalQuestionsCount": { "type": "number" },
+        "problemStatement": { "type": "string", "maxLength": 5000 },
+        "isAdminUpload": { "type": "boolean" },
+        "isExpired": { "type": "boolean" },
+        "isPaused": { "type": "boolean" },
+        "expiresAtTimestamp": { "type": "number" },
+        "pausedRemainingSeconds": { "type": "number" },
+        "hasOverflowPages": { "type": "boolean" },
+        "questionPhotoUrl": { "type": "string", "maxLength": 950000 }
+      },
+      "required": ["id", "title", "subject", "questionType", "authorId", "timeLimitMinutes", "totalMarks", "totalQuestionsCount"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student exam solution and peer review evaluation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedAt": { "type": "string", "maxLength": 64 },
+        "answerContent": { "type": "string", "maxLength": 10000 },
+        "finalAnswers": { "type": "string", "maxLength": 2000 },
+        "durationMinutesSpent": { "type": "number" },
+        "attachedNotesName": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Pending Review", "Reviewed"] },
+        "mcqScore": { "type": "number" },
+        "mcqTotal": { "type": "number" },
+        "memberAnswerPhotoUrl": { "type": "string", "maxLength": 950000 }
+      },
+      "required": ["id", "taskId", "studentId", "ownerUid", "submittedAt", "status"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Recorded focus session for a member",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHS"] },
+        "durationMinutes": { "type": "number" },
+        "topicNotes": { "type": "string", "maxLength": 400 },
+        "completedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "memberId", "ownerUid", "subject", "durationMinutes", "completedAt"]
+    },
+    "HubConfig": {
+      "title": "HubConfig",
+      "description": "Global hub settings, wake-up schedule, and active exam timer",
+      "type": "object",
+      "properties": {
+        "wakeUpTimeSLST": { "type": "string", "maxLength": 16 },
+        "wakeUpTimeUTC": { "type": "string", "maxLength": 16 },
+        "isPenaltyActive": { "type": "boolean" },
+        "autoCheckEnabled": { "type": "boolean" },
+        "stoppedByAdmin": { "type": "boolean" },
+        "isDeactivated": { "type": "boolean" },
+        "lastEvaluatedDate": { "type": "string", "maxLength": 32 },
+        "rosterTeamsSeededVersion": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["wakeUpTimeSLST"]
+    },
+    "StoredExam": {
+      "title": "StoredExam",
+      "description": "Draft MCQ examination paper stored strictly for Administrator until published",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 300 },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHS"] },
+        "questionType": { "type": "string", "enum": ["MCQ"] },
+        "sourceExam": { "type": "string", "maxLength": 300 },
+        "timeLimitMinutes": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "totalQuestionsCount": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "subject", "questionType", "timeLimitMinutes", "totalQuestionsCount"]
+    },
+    "QuestionKey": {
+      "title": "QuestionKey",
+      "description": "Admin-only MCQ answer key isolated from student read access",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["questionId"]
+    },
+    "ExamPage": {
+      "title": "ExamPage",
+      "description": "Individual question sheet photo page belonging to a stored or published exam",
+      "type": "object",
+      "properties": {
+        "index": { "type": "number" },
+        "dataUrl": { "type": "string", "maxLength": 950000 }
+      },
+      "required": ["index", "dataUrl"]
+    },
+    "CalendarSession": {
+      "title": "CalendarSession",
+      "description": "Scheduled study session to-do item on the group monthly study calendar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHS"] },
+        "date": { "type": "string", "maxLength": 16 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "durationMinutes": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "completedBy": { "type": "string", "maxLength": 64 },
+        "completedAt": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 64 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 400 }
+      },
+      "required": ["id", "title", "subject", "date", "startTime", "durationMinutes", "completed", "createdBy", "ownerUid", "createdAt"]
+    },
+    "Investment": {
+      "title": "Investment",
+      "description": "User-owned portfolio position for the Money Investing workspace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "ticker": { "type": "string", "maxLength": 24 },
+        "category": {
+          "type": "string",
+          "enum": ["Stocks & ETFs", "Fixed Deposits & T-Bills", "Unit Trusts", "Crypto", "Cash Reserve"]
+        },
+        "currency": { "type": "string", "enum": ["LKR", "USD"] },
+        "investedAmount": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "annualYieldPct": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "ownerUid", "memberId", "name", "category", "currency", "investedAmount", "currentValue", "annualYieldPct", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Authenticated user profiles isolated per Firebase UID"
+    },
+    "/admins/{adminUid}": {
+      "schema": "AdminRecord",
+      "description": "Trusted admin role mapping documents (writable only by bootstrapped admin)"
+    },
+    "/members/{memberId}": {
+      "schema": "Member",
+      "description": "Public study hub candidate profiles and leaderboard scores (credentials removed)"
+    },
+    "/credentials/{credentialId}": {
+      "schema": "AdminCredential",
+      "description": "Administrator-only credentials, hashed passcodes, and device authorization metadata"
+    },
+    "/memberCredentials/{memberId}": {
+      "schema": "MemberCredential",
+      "description": "Per-member salted scrypt passcode hashes isolated from public member documents"
+    },
+    "/adminDevices/{deviceId}": {
+      "schema": "AdminDevice",
+      "description": "Administrator-only cryptographically enrolled hardware public keys for automatic device verification across changing IPs"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Published examination tasks and questions"
+    },
+    "/questions/{questionId}/pages/{pageId}": {
+      "schema": "ExamPage",
+      "description": "Multi-page question sheet photos for published examination papers"
+    },
+    "/questionKeys/{questionId}": {
+      "schema": "QuestionKey",
+      "description": "Admin-only MCQ answer keys for published exams"
+    },
+    "/storedExams/{examId}": {
+      "schema": "StoredExam",
+      "description": "Admin-only MCQ exam drafts stored until published"
+    },
+    "/storedExams/{examId}/pages/{pageId}": {
+      "schema": "ExamPage",
+      "description": "Admin-only multi-page question sheet photos for stored MCQ exam drafts"
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Authenticated student task submissions and peer reviews"
+    },
+    "/focusSessions/{sessionId}": {
+      "schema": "FocusSession",
+      "description": "Authenticated study focus session logs"
+    },
+    "/config/{configId}": {
+      "schema": "HubConfig",
+      "description": "Global study hub configuration and wake-up schedules"
+    },
+    "/calendarSessions/{sessionId}": {
+      "schema": "CalendarSession",
+      "description": "Monthly scheduled study sessions to-do list shared across authenticated members"
+    },
+    "/investments/{investmentId}": {
+      "schema": "Investment",
+      "description": "Authenticated user portfolio holdings for the Money Investing workspace"
+    }
+  }
+}

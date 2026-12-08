@@ -1,0 +1,6 @@
+{
+  "name": "ApexAL Study Hub",
+  "description": "Collaborative study and essay peer review platform for A/L students in Maths, Physics, and Chemistry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
